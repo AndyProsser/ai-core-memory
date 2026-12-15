@@ -80,8 +80,8 @@ This repo doesn't ship a root `.mcp.json`: the URL is specific to _your_ hub.
 The tools the hub exposes are `memory_focus`, `memory_search`, `memory_get`,
 `memory_write`, `memory_sync`, `memory_reinforce`, `memory_propose`, `memory_consolidate`,
 `inbox_add`, and `inbox_resolve`; the server's built-in instructions tell a
-connected assistant how to use them (focus at the start of a task, write narrowly, never claim
-`established`).
+connected assistant how to use them (focus at the start of a task, search when you refer back to earlier
+work, suggest saves and write them once you agree, keep records fresh, never claim `established`).
 
 ## Other assistants
 

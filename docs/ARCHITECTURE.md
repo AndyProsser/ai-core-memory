@@ -501,6 +501,13 @@ Three audiences, three ways in, one process, one set of access-control rules:
   classification/merge _reasoning_ stays in the `dream` skill running client-side, in
   whatever AI tool is driving it. That keeps the hub free of any dependency on a
   specific model or vendor.
+  **How clients are told to behave** travels with the server, as MCP server instructions, so
+  every connected assistant gets the same rules with no per-machine instruction file: focus at
+  the start of a task; search when the user refers back to earlier work; *suggest* a save and
+  write it once the user agrees (an explicit "remember this" is written straight away);
+  reinforce what still holds; offer to replace what is stale. A consolidation pass the user
+  asks for follows the dream pipeline. These are guidance to the model, not access control,
+  and are kept under 2 KB because some clients cut longer instructions off.
 - **Local CLI (`acm`, filesystem access, no network required)** — for the operator.
   See [Import / export](#import--export--offline-human-operated) below; this is also how
   a fresh instance is bootstrapped and how access is recovered.
