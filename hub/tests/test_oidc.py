@@ -290,9 +290,15 @@ def test_tampered_or_expired_link_cookie_is_rejected(sso):
 
     client, app, idp = sso
     start_link(client, idp)
+
+    def put(value):
+        # Same domain as the server's cookie, so this replaces it. Without it the jar holds both, and which one the
+        # server reads depends on the HTTP client's ordering.
+        client.cookies.set(LINK_COOKIE, value, domain="testserver.local", path="/auth/oidc/link")
+
     good = client.cookies.get(LINK_COOKIE)
     payload, _, mac = good.rpartition(".")
-    client.cookies.set(LINK_COOKIE, f"{payload}.{'0' * len(mac)}", path="/auth/oidc/link")
+    put(f"{payload}.{'0' * len(mac)}")
     assert link(client).status_code == 303 and link(client).headers["location"] == "/login"
     from acm_hub.security import sign_blob
 
@@ -300,12 +306,12 @@ def test_tampered_or_expired_link_cookie_is_rejected(sso):
     with Session(app.state.engine) as s:
         admin_id = s.exec(select(User).where(User.email == "admin@example.com")).one().id
     expired = sign_blob(app.state.settings.secret_key, "oidc-link", {"uid": admin_id, "key": "x|y"}, ttl=-1)
-    client.cookies.set(LINK_COOKIE, expired, path="/auth/oidc/link")
+    put(expired)
     assert link(client).headers["location"] == "/login"
     wrong_purpose = sign_blob(
         app.state.settings.secret_key, "other", {"uid": admin_id, "key": "x|y"}, ttl=300
     )
-    client.cookies.set(LINK_COOKIE, wrong_purpose, path="/auth/oidc/link")
+    put(wrong_purpose)
     assert link(client).headers["location"] == "/login"
     with Session(app.state.engine) as s:
         assert s.exec(select(User).where(User.email == "admin@example.com")).one().external_id is None
